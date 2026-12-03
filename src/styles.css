@@ -1,0 +1,197 @@
+/* Header: tokens + cache timer */
+.cc-header {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	margin-top: 2px;
+	user-select: none;
+}
+
+.cc-headerItem {
+	white-space: nowrap;
+}
+
+/* Usage row: session + weekly */
+.cc-usageRow {
+	box-sizing: border-box;
+	margin-top: 6px;
+	padding: 0 2px 2px;
+	font-size: 12.5px;
+	color: #d9d7cf;
+	position: relative;
+	z-index: 50;
+	cursor: pointer;
+	user-select: none;
+	transition: opacity 150ms ease;
+	/* Narrow input box: drop Weekly onto its own line instead of overlapping. */
+	flex-wrap: wrap;
+	row-gap: 4px;
+}
+
+:root[data-mode="light"] .cc-usageRow {
+	color: #3d3d3a;
+}
+
+.cc-usageRow--dim {
+	opacity: 0.6;
+}
+
+.cc-usageGroup {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1 1 auto;
+	min-width: max-content;
+}
+
+.cc-usageGroup--single {
+	width: 100%;
+}
+
+.cc-usageGroup--weekly {
+	justify-content: flex-end;
+}
+
+.cc-usageText {
+	white-space: nowrap;
+}
+
+/* Bars (mini + usage) */
+.cc-bar {
+	--cc-radius: 3px;
+	--cc-stroke: transparent;
+	--cc-fill: transparent;
+	--cc-fill-warn: var(--cc-fill);
+	--cc-marker: transparent;
+
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	height: 6px;
+	border-radius: var(--cc-radius);
+	border: 1px solid var(--cc-stroke);
+	overflow: visible;
+	user-select: none;
+}
+
+.cc-bar__fill {
+	width: 0%;
+	height: 100%;
+	background: var(--cc-fill);
+	transition: width 300ms ease, background-color 300ms ease;
+	border-top-left-radius: max(0px, calc(var(--cc-radius) - 1px));
+	border-bottom-left-radius: max(0px, calc(var(--cc-radius) - 1px));
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.cc-bar__fill.cc-full {
+	border-top-right-radius: max(0px, calc(var(--cc-radius) - 1px));
+	border-bottom-right-radius: max(0px, calc(var(--cc-radius) - 1px));
+}
+
+/* Pace colours (usage vs time passed). Declared before .cc-warn so 90%+ usage stays red. */
+.cc-bar__fill.cc-pace--ok {
+	background: #3a9b5c;
+}
+
+.cc-bar__fill.cc-pace--warn {
+	background: #e09b2d;
+}
+
+.cc-bar__fill.cc-pace--bad {
+	background: #ce2029;
+}
+
+.cc-bar__fill.cc-warn {
+	background: var(--cc-fill-warn);
+}
+
+.cc-paceText {
+	font-weight: 600;
+}
+
+.cc-paceText.cc-pace--ok {
+	color: #4fb874;
+}
+
+.cc-paceText.cc-pace--warn {
+	color: #e9a83c;
+}
+
+.cc-paceText.cc-pace--bad {
+	color: #ef4a52;
+}
+
+:root[data-mode="light"] .cc-paceText.cc-pace--ok {
+	color: #237a43;
+}
+
+:root[data-mode="light"] .cc-paceText.cc-pace--warn {
+	color: #a8660a;
+}
+
+:root[data-mode="light"] .cc-paceText.cc-pace--bad {
+	color: #b3161e;
+}
+
+.cc-bar__marker {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0%;
+	width: 2px;
+	background: var(--cc-marker);
+	pointer-events: none;
+}
+
+.cc-bar--mini {
+	width: 60px;
+	height: 7px;
+	--cc-radius: 2px;
+}
+
+.cc-bar--usage {
+	height: 12px;
+	flex: 1;
+	min-width: 40px;
+}
+
+/* Tooltips */
+.cc-tooltip {
+	position: fixed;
+	z-index: 9999;
+	max-width: 380px;
+	padding: 10px 14px;
+	border-radius: 10px;
+	border: 1px solid #5a5a56;
+	background: #1f1e1d;
+	color: #ffffff;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+	font-size: 14px;
+	line-height: 1.5;
+	white-space: pre-line;
+	user-select: none;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 80ms ease;
+}
+
+:root[data-mode="light"] .cc-tooltip {
+	border-color: #d6d4cc;
+	background: #ffffff;
+	color: #1f1e1d;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.cc-tooltipTrigger {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	cursor: help;
+}
+
+/* Hide optional elements completely (no layout space) */
+.cc-hidden {
+	display: none !important;
+}
