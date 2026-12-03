@@ -15,6 +15,20 @@ A minimal browser extension that shows token count, cache timer, and usage bars 
 >
 > Download the ready-to-install zip from [Releases](../../releases). In Chrome or Brave, open `chrome://extensions` (or `brave://extensions`), turn on Developer mode, and drag the zip in. Remove any older version first.
 
+## Screenshots
+
+Usage row inside the input box:
+
+![Usage row inside the input box](docs/usage-row.png)
+
+Narrow input box: two aligned lines:
+
+![Usage row on two lines in a narrow input box](docs/usage-row-narrow.png)
+
+Hover tooltip with pace hint:
+
+![Tooltip showing usage, time gone and pace](docs/tooltip.png)
+
 ## Features
 
 - **Token count** — Approximate token count for the current conversation, with a mini progress bar against the 200k context limit
