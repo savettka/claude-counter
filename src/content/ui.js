@@ -380,13 +380,16 @@
 				const input = document.querySelector(CC.DOM.CHAT_INPUT);
 				if (!input) return null;
 				const attach = document.querySelector(CC.DOM.CHAT_INPUT_ATTACH);
+				// The rounded box is the highest ancestor of the input that does not hold
+				// the model selector. Do not rely on FIELDSET depth: claude.ai added extra
+				// wrapper divs (Dec 2026), and the fieldset now holds the selector too.
 				let box = input;
-				while (box.parentElement && box.parentElement.tagName !== 'FIELDSET' && box.parentElement !== document.body) {
+				while (box.parentElement && box.parentElement !== document.body && !box.parentElement.contains(modelSelector)) {
 					box = box.parentElement;
 				}
-				if (!box.parentElement || box.parentElement.tagName !== 'FIELDSET') return null;
+				if (!box.parentElement || box.parentElement === document.body) return null;
 				// Old layout had the model selector inside the box: let the legacy logic handle it.
-				if (box.contains(modelSelector)) return null;
+				if (box === input || !box.closest('fieldset')) return null;
 				const inner = Array.from(box.children).find((k) => k.contains(input));
 				if (!inner) return null;
 				let last = null;

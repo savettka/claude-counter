@@ -10,6 +10,7 @@ A minimal browser extension that shows token count, cache timer, and usage bars 
 > - A solid, readable tooltip, with only one shown at a time.
 > - The row wraps in a narrow input box, so Session and Weekly no longer overlap.
 > - Bigger, lighter row text.
+> - 0.5.4: finds the input box when claude.ai adds extra wrapper layers (fixes the row dropping below the box, including in incognito chats).
 >
 > Download the ready-to-install zip from [Releases](../../releases). In Chrome or Brave, open `chrome://extensions` (or `brave://extensions`), turn on Developer mode, and drag the zip in. Remove any older version first.
 
