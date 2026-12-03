@@ -37,20 +37,15 @@ Hover tooltip with pace hint:
 
 ## Installation
 
-**Chrome / Edge / Chromium**
+**Chrome / Edge / Brave / Chromium**
 
-1. Download [`claude-counter-0.4.2.zip`](../../releases/download/v0.4.2/claude-counter-0.4.2.zip)
-2. Go to `chrome://extensions` and enable **Developer mode**
-3. Drag and drop the zip onto the page
+1. Download the latest `claude-counter-X.Y.Z.zip` from [Releases](../../releases/latest)
+2. Go to `chrome://extensions` (or `brave://extensions`, `edge://extensions`) and enable **Developer mode**
+3. Remove any older version of Claude Counter, then drag and drop the zip onto the page
 
-**Firefox**
+**Firefox and userscript**
 
-1. Download [`claude-counter-0.4.2.xpi`](../../releases/download/v0.4.2/claude-counter-0.4.2.xpi)
-2. Drag it into any Firefox window and click **Add**
-
-**Userscript**
-
-1. Install the userscript from [`claude-counter.user.js`](./userscript/claude-counter.user.js)
+This modified version is released for Chromium browsers only. The Firefox add-on and the userscript are available from the original project: [she-llac/claude-counter](https://github.com/she-llac/claude-counter). They do not include the fixes listed above.
 
 ## How it works
 
