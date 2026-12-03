@@ -418,18 +418,28 @@
 			const line = this.usageLine;
 			if (!line || !line.isConnected || line.classList.contains('cc-hidden')) return;
 			const send = document.querySelector(CC.DOM.CHAT_INPUT_SEND);
-			let pad = '';
-			if (send) {
-				const prev = line.style.paddingRight;
+			const fitPad = () => {
 				line.style.paddingRight = '';
+				if (!send) return;
 				const lr = line.getBoundingClientRect();
 				const sr = send.getBoundingClientRect();
 				const overlaps =
 					sr.width > 0 && sr.left < lr.right && sr.right > lr.left && sr.top < lr.bottom && sr.bottom > lr.top;
-				if (overlaps) pad = `${Math.ceil(lr.right - sr.left + 6)}px`;
-				if (pad === '' && prev === '') return;
+				if (overlaps) line.style.paddingRight = `${Math.ceil(lr.right - sr.left + 6)}px`;
+			};
+
+			// Try one line first. If Weekly would wrap, switch to an aligned
+			// two-line grid (text column + bar column) instead of a ragged wrap.
+			line.classList.remove('cc-usageRow--stacked');
+			fitPad();
+			const hasWeekly = this.weeklyUsageSpan && !this.weeklyUsageSpan.classList.contains('cc-hidden');
+			const wrapped =
+				hasWeekly && this.weeklyGroup && this.sessionGroup &&
+				this.weeklyGroup.offsetTop > this.sessionGroup.offsetTop + 2;
+			if (wrapped) {
+				line.classList.add('cc-usageRow--stacked');
+				fitPad();
 			}
-			line.style.paddingRight = pad;
 		}
 
 		setPendingCache(pending) {

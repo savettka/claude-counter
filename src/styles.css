@@ -56,6 +56,28 @@
 	white-space: nowrap;
 }
 
+/* Narrow input box: two aligned lines, text left and bars right, same order on both. */
+.cc-usageRow.cc-usageRow--stacked {
+	display: grid;
+	grid-template-columns: max-content minmax(40px, 1fr);
+	column-gap: 10px;
+	row-gap: 5px;
+	align-items: center;
+}
+
+.cc-usageRow--stacked .cc-usageGroup {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	gap: 0 10px;
+	align-items: center;
+	min-width: 0;
+}
+
+.cc-usageRow--stacked .cc-usageGroup--weekly .cc-bar--usage {
+	order: 1;
+}
+
 /* Bars (mini + usage) */
 .cc-bar {
 	--cc-radius: 3px;
