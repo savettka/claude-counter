@@ -12,6 +12,7 @@ A minimal browser extension that shows token count, cache timer, and usage bars 
 > - Bigger, lighter row text.
 > - 0.5.4: finds the input box when claude.ai adds extra wrapper layers (fixes the row dropping below the box, including in incognito chats).
 > - 0.5.5: in a narrow input box, the row switches to two tidy lines (text left, bars right, bars the same width) instead of a ragged wrap.
+> - 0.5.6: the Stop button shown while a reply streams no longer covers the end of the weekly text. The row now keeps clear of any button at its right end, not only Send.
 >
 > Download the ready-to-install zip from [Releases](../../releases). In Chrome or Brave, open `chrome://extensions` (or `brave://extensions`), turn on Developer mode, and drag the zip in. Remove any older version first.
 

@@ -417,15 +417,26 @@
 		_fitUsageLine() {
 			const line = this.usageLine;
 			if (!line || !line.isConnected || line.classList.contains('cc-hidden')) return;
-			const send = document.querySelector(CC.DOM.CHAT_INPUT_SEND);
+			// Any button at the right end of the row counts, not only Send: while a
+			// reply streams, claude.ai swaps Send for a Stop button with another testid.
+			const scope = line.closest('fieldset') || line.parentElement;
+			const buttons = scope
+				? Array.from(scope.querySelectorAll('button')).filter((b) => !line.contains(b))
+				: [];
 			const fitPad = () => {
 				line.style.paddingRight = '';
-				if (!send) return;
+				if (!buttons.length) return;
 				const lr = line.getBoundingClientRect();
-				const sr = send.getBoundingClientRect();
-				const overlaps =
-					sr.width > 0 && sr.left < lr.right && sr.right > lr.left && sr.top < lr.bottom && sr.bottom > lr.top;
-				if (overlaps) line.style.paddingRight = `${Math.ceil(lr.right - sr.left + 6)}px`;
+				const mid = lr.left + lr.width / 2;
+				let left = Infinity;
+				for (const b of buttons) {
+					const br = b.getBoundingClientRect();
+					const overlaps =
+						br.width > 0 && br.left < lr.right && br.right > lr.left && br.top < lr.bottom && br.bottom > lr.top;
+					// Right half only: a button on the left must not squash the whole row.
+					if (overlaps && br.left + br.width / 2 > mid) left = Math.min(left, br.left);
+				}
+				if (left !== Infinity) line.style.paddingRight = `${Math.ceil(lr.right - left + 6)}px`;
 			};
 
 			// Try one line first. If Weekly would wrap, switch to an aligned
