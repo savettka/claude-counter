@@ -28,6 +28,16 @@
 	row-gap: 4px;
 }
 
+/* Compact layout: the row has extra bottom padding so claude.ai's "+" and
+   mic/Send buttons sit below it. Let clicks in that padding reach the buttons. */
+.cc-usageRow--clearToolbar {
+	pointer-events: none;
+}
+
+.cc-usageRow--clearToolbar > * {
+	pointer-events: auto;
+}
+
 :root[data-mode="light"] .cc-usageRow {
 	color: #3d3d3a;
 }

@@ -428,20 +428,50 @@
 				if (!buttons.length) return;
 				const lr = line.getBoundingClientRect();
 				const mid = lr.left + lr.width / 2;
+				// Ignore the padding added under the row for the compact toolbar.
+				const lrBottom = lr.bottom - toolbarPad;
 				let left = Infinity;
 				for (const b of buttons) {
 					const br = b.getBoundingClientRect();
 					const overlaps =
-						br.width > 0 && br.left < lr.right && br.right > lr.left && br.top < lr.bottom && br.bottom > lr.top;
+						br.width > 0 && br.left < lr.right && br.right > lr.left && br.top < lrBottom && br.bottom > lr.top;
 					// Right half only: a button on the left must not squash the whole row.
 					if (overlaps && br.left + br.width / 2 > mid) left = Math.min(left, br.left);
 				}
 				if (left !== Infinity) line.style.paddingRight = `${Math.ceil(lr.right - left + 6)}px`;
 			};
 
+			// Compact layout (Dec 2026): "+" and the mic/Send group are absolutely
+			// positioned at the bottom of the row's parent, so they land on top of
+			// the row. Pad the row's bottom so the parent grows and the buttons drop
+			// to their own line below it. Padding, not margin: a bottom margin
+			// collapses through the parent and leaves the buttons where they were.
+			// The padded area lets clicks through to the buttons (see styles.css).
+			const attach = document.querySelector(CC.DOM.CHAT_INPUT_ATTACH);
+			let toolbarPad = 0;
+			const attachOverlap = () => {
+				if (!attach || line.contains(attach)) return 0;
+				const a = attach.getBoundingClientRect();
+				const l = line.getBoundingClientRect();
+				const hit = a.width > 0 && a.left < l.right && a.right > l.left && a.top < l.bottom && a.bottom > l.top;
+				return hit ? l.bottom - a.top : 0;
+			};
+			const clearToolbar = () => {
+				line.style.paddingBottom = '';
+				line.classList.remove('cc-usageRow--clearToolbar');
+				toolbarPad = 0;
+				const overlap = attachOverlap();
+				if (overlap <= 0) return;
+				const base = parseFloat(getComputedStyle(line).paddingBottom) || 0;
+				toolbarPad = Math.ceil(overlap + 6);
+				line.style.paddingBottom = `${base + toolbarPad}px`;
+				line.classList.add('cc-usageRow--clearToolbar');
+			};
+
 			// Try one line first. If Weekly would wrap, switch to an aligned
 			// two-line grid (text column + bar column) instead of a ragged wrap.
 			line.classList.remove('cc-usageRow--stacked');
+			clearToolbar();
 			fitPad();
 			const hasWeekly = this.weeklyUsageSpan && !this.weeklyUsageSpan.classList.contains('cc-hidden');
 			const wrapped =
@@ -449,6 +479,7 @@
 				this.weeklyGroup.offsetTop > this.sessionGroup.offsetTop + 2;
 			if (wrapped) {
 				line.classList.add('cc-usageRow--stacked');
+				clearToolbar();
 				fitPad();
 			}
 		}
