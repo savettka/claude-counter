@@ -239,6 +239,43 @@
 			this.domObserver.observe(document.body, { childList: true, subtree: true });
 		}
 
+		// Decoration for the empty gap between "+" and the mic in the compact
+		// layout. The theme (see themes.js) is picked in the toolbar popup and
+		// kept in chrome.storage.sync; changes apply live. Shown only by CSS when
+		// the row has .cc-usageRow--clearToolbar.
+		_initDecoTheme() {
+			const T = window.CCThemes;
+			if (!T) return;
+			this._applyDecoTheme(T.DEFAULT);
+			const store = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
+			if (!store) return;
+			try {
+				store.get(T.STORAGE_KEY, (res) => {
+					const id = res && res[T.STORAGE_KEY];
+					if (id) this._applyDecoTheme(id);
+				});
+				chrome.storage.onChanged.addListener((changes, area) => {
+					if (area === 'sync' && changes[T.STORAGE_KEY]) this._applyDecoTheme(changes[T.STORAGE_KEY].newValue || T.DEFAULT);
+				});
+			} catch {
+				// Extension context gone (reloaded); keep the current theme.
+			}
+		}
+
+		_applyDecoTheme(id) {
+			if (id === this.decoThemeId && (this.decoEl || id === 'off')) return;
+			this.decoThemeId = id;
+			if (this.decoEl) this.decoEl.remove();
+			this.decoEl = window.CCThemes ? window.CCThemes.build(id) : null;
+			if (this.decoEl && this.usageLine) this.usageLine.appendChild(this.decoEl);
+			this._updateDecoMood();
+		}
+
+		_updateDecoMood() {
+			if (!this.decoEl || !window.CCThemes) return;
+			window.CCThemes.setUsage(this.decoEl, typeof this.sessionPct === 'number' ? this.sessionPct : 0);
+		}
+
 		_initUsageLine() {
 			this.usageLine = document.createElement('div');
 			this.usageLine.className =
@@ -282,6 +319,8 @@
 
 			this.usageLine.appendChild(this.sessionGroup);
 			this.usageLine.appendChild(this.weeklyGroup);
+
+			this._initDecoTheme();
 
 			this.refreshProgressChrome();
 
@@ -607,6 +646,7 @@
 				this.sessionResetMs = null;
 				this.sessionWindowStartMs = null;
 			}
+			this._updateDecoMood();
 
 			const hasWeekly = weekly && typeof weekly.utilization === 'number';
 			this.weeklyGroup?.classList.toggle('cc-hidden', !hasWeekly);

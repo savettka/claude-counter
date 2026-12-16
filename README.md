@@ -14,6 +14,7 @@ A minimal browser extension that shows token count, cache timer, and usage bars 
 > - 0.5.5: in a narrow input box, the row switches to two tidy lines (text left, bars right, bars the same width) instead of a ragged wrap.
 > - 0.5.6: the Stop button shown while a reply streams no longer covers the end of the weekly text. The row now keeps clear of any button at its right end, not only Send.
 > - 0.5.7: in the compact input box (the `+` and mic buttons on the same line as the text), the usage row no longer covers the `+` button. The row now gets its own line, with the buttons below it.
+> - 0.6.0: seven themes for the empty gap between the `+` and mic buttons in the compact input box: Sakura cat, Night owl, Autumn fox, Winter penguin, Ocean jellyfish, Pixel slime and Neon meter (or Off). Each is an original animated scene; the mascot walks the gap and its face follows session usage (happy under 50%, focused, sweating from 80%, dizzy from 95%). Pick one by clicking the Claude Counter icon in the toolbar; open claude.ai tabs switch straight away. Needs the `storage` permission to remember the choice. Nothing in the gap blocks clicks, and animation stops when the system asks for reduced motion.
 >
 > Download the ready-to-install zip from [Releases](../../releases). In Chrome or Brave, open `chrome://extensions` (or `brave://extensions`), turn on Developer mode, and drag the zip in. Remove any older version first.
 
@@ -30,6 +31,16 @@ Narrow input box: two aligned lines:
 Hover tooltip with pace hint:
 
 ![Tooltip showing usage, time gone and pace](docs/tooltip.png)
+
+Input box themes (0.6.0), shown in the gap between `+` and the mic in the compact input box. Each scene is animated, and the mascot's face changes with session usage (happy, focused, sweating, dizzy):
+
+![The seven input box themes: Sakura cat, Night owl, Autumn fox, Winter penguin, Ocean jellyfish, Pixel slime and Neon meter](docs/themes.png)
+
+Pick a theme by clicking the Claude Counter icon in the browser toolbar:
+
+<img src="docs/theme-picker.png" width="320" alt="Theme picker popup with a live preview of each theme and an Off option">
+
+Screenshots taken on a local test page that loads the extension's own theme code.
 
 ## Features
 

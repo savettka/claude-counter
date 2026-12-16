@@ -38,6 +38,108 @@
 	pointer-events: auto;
 }
 
+/* Gap decoration (compact layout only): themed scene + mascot from themes.js.
+   Sits in the row's bottom padding, between "+" and the mic. Never takes clicks. */
+.cc-deco {
+	display: none;
+	position: absolute;
+	left: 38px;
+	right: 104px;
+	bottom: 2px;
+	height: 28px;
+	overflow: hidden;
+	border-radius: 14px;
+	pointer-events: none;
+}
+
+.cc-usageRow--clearToolbar > .cc-deco {
+	display: block;
+	pointer-events: none;
+}
+
+/* Settings popup preview: same scene, in normal flow. */
+.cc-deco.cc-deco--preview {
+	display: block;
+	position: relative;
+	left: auto;
+	right: auto;
+	bottom: auto;
+	width: 100%;
+}
+
+.cc-deco * { pointer-events: none; }
+.cc-ab, .cc-p { position: absolute; }
+
+.cc-deco .cc-face { display: none; }
+.cc-deco[data-mood="happy"] .cc-face--happy,
+.cc-deco[data-mood="focus"] .cc-face--focus,
+.cc-deco[data-mood="sweat"] .cc-face--sweat,
+.cc-deco[data-mood="dizzy"] .cc-face--dizzy { display: inline; }
+
+/* Mascot: walks end to end and turns; inner svg hops/flies/slides. */
+.cc-walk { position: absolute; bottom: 0; width: 28px; height: 28px; animation: cc-walk 16s linear infinite; }
+.cc-deco[data-mood="dizzy"] .cc-walk { animation-duration: 7s; }
+.cc-mover { display: block; overflow: visible; }
+.cc-move--hop { animation: cc-hop 0.5s ease-in-out infinite; }
+.cc-move--fly { animation: cc-fly 1.3s ease-in-out infinite; }
+.cc-move--slide { animation: cc-slide 1.6s ease-in-out infinite; }
+.cc-move--squash { animation: cc-squash 1.5s ease-in-out infinite; }
+.cc-move--shop { animation: cc-shop 0.8s steps(4) infinite; }
+.cc-deco[data-mood="dizzy"] .cc-mover { animation: cc-wob 0.9s ease-in-out infinite; }
+.cc-blink { transform-box: fill-box; transform-origin: center; animation: cc-blink 3.8s infinite; }
+
+/* Particles */
+.cc-p-petal { width: 9px; height: 6px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #ffd6e3, #ff5c93); box-shadow: 0 0 6px rgba(255, 92, 147, 0.9); animation: cc-wind linear infinite; }
+.cc-p-leaf { width: 10px; height: 10px; clip-path: polygon(50% 0, 61% 30%, 90% 20%, 72% 50%, 100% 62%, 66% 66%, 56% 100%, 50% 78%, 44% 100%, 34% 66%, 0 62%, 28% 50%, 10% 20%, 39% 30%); animation: cc-wind linear infinite; }
+.cc-p-snow { border-radius: 50%; background: #fff; box-shadow: 0 0 4px #dff0ff; animation: cc-fall linear infinite; }
+.cc-p-bub { border-radius: 50%; border: 1px solid rgba(210, 250, 255, 0.95); background: rgba(210, 250, 255, 0.18); animation: cc-rise ease-in infinite; }
+.cc-p-dot { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: cc-tw ease-in-out infinite; }
+.cc-p-tw { font-size: 11px; line-height: 1; animation: cc-tw ease-in-out infinite; }
+.cc-p-star { width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff, 5px -3px 0 -0.2px rgba(255,255,255,0.7), 10px -6px 0 -0.4px rgba(255,255,255,0.45), 15px -9px 0 -0.6px rgba(255,255,255,0.2); animation: cc-shoot ease-out infinite; }
+.cc-p-coin { width: 7px; height: 9px; border-radius: 50%; background: #ffd34d; box-shadow: inset -2px 0 #e0a21c, 0 0 6px rgba(255, 211, 77, 0.8); animation: cc-spin 1.1s linear infinite; }
+
+/* Scene pieces */
+.cc-moon { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset -4px -1px 0 0 #fbe9a6; filter: drop-shadow(0 0 6px rgba(251, 233, 166, 0.9)); }
+.cc-wave { animation: cc-waveX 6s linear infinite; }
+.cc-sway { transform-origin: 50% 100%; animation: cc-sway 2.4s ease-in-out infinite; }
+.cc-swim { width: 30px; height: 10px; animation: cc-swim 11s linear infinite; }
+.cc-cloud { width: 4px; height: 4px; animation: cc-cloud 30s linear infinite; }
+.cc-cloud--big { box-shadow: 4px 0 #fff, 8px 0 #fff, 0 4px #fff, 4px 4px #fff, 8px 4px #fff, 12px 4px #fff, 16px 4px #fff, 4px -4px #fff; opacity: 0.85; }
+.cc-cloud--small { box-shadow: 4px 0 #fff, 0 4px #fff, 4px 4px #fff, 8px 4px #fff; opacity: 0.6; }
+.cc-grass { height: 5px; background: repeating-linear-gradient(90deg, #6bd16f 0 8px, #4caf50 8px 16px); box-shadow: 0 -2px 0 #9cf09a; }
+.cc-neon { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+.cc-neon__fill { position: relative; height: 100%; width: var(--cc-pct, 0%); border-radius: 3px; background-image: linear-gradient(90deg, #7c5cff, #00e0ff, #ff4fd8, #7c5cff); background-size: 200% 100%; box-shadow: 0 0 10px rgba(0, 224, 255, 0.8), 0 0 22px rgba(255, 79, 216, 0.5); transition: width 600ms ease; animation: cc-shimmer 2s linear infinite; }
+.cc-neon__comet { position: absolute; right: -4px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px #00e0ff; animation: cc-pulse 1s ease-in-out infinite; }
+.cc-neon__label { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 8px #00e0ff; line-height: 16px; }
+
+@keyframes cc-walk { 0% { left: 1%; transform: scaleX(1); } 48% { left: calc(100% - 30px); transform: scaleX(1); } 50% { left: calc(100% - 30px); transform: scaleX(-1); } 98% { left: 1%; transform: scaleX(-1); } 100% { left: 1%; transform: scaleX(1); } }
+@keyframes cc-hop { 50% { transform: translateY(-4px); } }
+@keyframes cc-fly { 50% { transform: translateY(-5px) rotate(-6deg); } }
+@keyframes cc-slide { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-4deg) translateY(-1px); } }
+@keyframes cc-squash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.14, 0.84) translateY(2px); } }
+@keyframes cc-shop { 0%, 100% { transform: translateY(0) scale(1.1, 0.9); } 50% { transform: translateY(-6px) scale(0.92, 1.08); } }
+@keyframes cc-wob { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes cc-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes cc-wind { 0% { left: -4%; transform: translateY(0) rotate(0); } 25% { transform: translateY(9px) rotate(140deg); } 50% { transform: translateY(-3px) rotate(260deg); } 75% { transform: translateY(8px) rotate(400deg); } 100% { left: 104%; transform: translateY(0) rotate(540deg); } }
+@keyframes cc-fall { 0% { transform: translate(0, -6px); } 100% { transform: translate(-10px, 32px); } }
+@keyframes cc-rise { 0% { transform: translateY(30px) scale(0.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-8px) scale(1.15); opacity: 0; } }
+@keyframes cc-tw { 0%, 100% { opacity: 0.2; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.25) rotate(45deg); } }
+@keyframes cc-shoot { 0% { transform: translate(0, -6px); opacity: 0; } 4% { opacity: 1; } 22%, 100% { transform: translate(-120px, 40px); opacity: 0; } }
+@keyframes cc-spin { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.15); } }
+@keyframes cc-sway { 50% { transform: rotate(12deg); } }
+@keyframes cc-waveX { to { transform: translateX(-50%); } }
+@keyframes cc-swim { 0% { left: 104%; } 100% { left: -12%; } }
+@keyframes cc-cloud { 0% { left: 100%; } 100% { left: -20%; } }
+@keyframes cc-shimmer { to { background-position: -200% 0; } }
+@keyframes cc-pulse { 50% { transform: scale(1.6); opacity: 0.6; } }
+
+/* Reduced motion: keep the scene, freeze everything. */
+@media (prefers-reduced-motion: reduce) {
+	.cc-deco *, .cc-deco *::before, .cc-deco *::after { animation: none !important; transition: none !important; }
+	.cc-deco .cc-walk { left: 8px; }
+	.cc-deco .cc-p-petal, .cc-deco .cc-p-leaf, .cc-deco .cc-p-star, .cc-deco .cc-p-bub { display: none; }
+}
+
 :root[data-mode="light"] .cc-usageRow {
 	color: #3d3d3a;
 }
