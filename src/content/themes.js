@@ -112,8 +112,57 @@
 			bg: 'linear-gradient(90deg,#0d0b1a,#15122b)', halo: 'rgba(0,224,255,0.4)',
 			scene: [{ div: 'cc-neon', style: 'left:12px;right:64px;top:11px' }, { div: 'cc-neon__label', style: 'right:10px;top:6px' }],
 			parts: () => sparks(6, '#ff4fd8', 8)
+		},
+		{
+			// Angel themes: a word, not a mascot. Accent colour (--cc-acc) follows
+			// session usage through data-mood in CSS.
+			id: 'blush', name: 'Angel blush', body: null, angel: 'blush',
+			bg: 'linear-gradient(180deg,#f8ebe6,#f0dbd3)',
+			shadow: 'inset 0 0 0 1px rgba(120,60,60,0.14), 0 0 14px rgba(240,190,180,0.3)',
+			scene: [
+				{ svg: `<svg xmlns="${NS}" width="10" height="14" viewBox="0 0 10 14" overflow="visible"><g><path class="cc-acc-s" d="M5 13.5V3M5 1c3 2 3.5 6 0 9.5C1.5 7 2 3 5 1Z" fill="none" stroke-width="0.9" stroke-linecap="round"/></g></svg>`, cls: 'cc-feather', style: 'top:6px' }
+			],
+			parts: () => []
+		},
+		{
+			id: 'ivory', name: 'Angel ivory', body: null, angel: 'ivory',
+			bg: '#efe7d8',
+			shadow: 'inset 0 1px 3px rgba(90,70,40,0.35), inset 0 -1px 0 rgba(255,255,255,0.6)',
+			scene: [{ div: 'cc-rake', style: 'left:0;right:0;top:0;bottom:0' }],
+			parts: () => []
 		}
 	];
+
+	const WING = `<svg xmlns="${NS}" width="20" height="14" viewBox="0 0 20 14"><path class="cc-acc-s" d="M19 12C14 12 6 10 1.5 2.5c4 1 8.5 3 11.5 6.5M19 12c-5-1-10-4-12.5-8.5M19 12c-4-2-6.5-5-7.5-9" fill="none" stroke-width="1.15" stroke-linecap="round"/></svg>`;
+	const HALO = {
+		blush: `<svg xmlns="${NS}" width="16" height="5" viewBox="0 0 16 5"><ellipse class="cc-acc-s" cx="8" cy="2.5" rx="7" ry="1.8" fill="none" stroke-width="1.1"/></svg>`,
+		ivory: `<svg xmlns="${NS}" width="15" height="5" viewBox="0 0 15 5"><ellipse class="cc-acc-s" cx="7.5" cy="2.5" rx="6.6" ry="1.8" fill="none" stroke-width="1.3"/></svg>`
+	};
+
+	// The centred "Angel" word with its halo, between wings (blush) or two
+	// small diamonds (ivory). Built from static markup and textContent only.
+	function angelRow(kind) {
+		const row = document.createElement('div');
+		row.className = 'cc-ab cc-angel';
+		const side = (right) => {
+			const el = document.createElement('span');
+			if (kind === 'blush') {
+				el.className = `cc-angel__wing${right ? ' cc-angel__wing--r' : ''}`;
+				el.appendChild(parseSvg(WING));
+			} else {
+				el.className = 'cc-angel__tick';
+			}
+			return el;
+		};
+		const word = document.createElement('span');
+		word.className = 'cc-angel__word';
+		word.textContent = 'Angel';
+		const halo = parseSvg(HALO[kind]);
+		halo.setAttribute('class', 'cc-angel__halo');
+		word.appendChild(halo);
+		row.append(side(false), word, side(true));
+		return row;
+	}
 
 	const byId = Object.fromEntries(THEMES.map((t) => [t.id, t]));
 
@@ -144,7 +193,7 @@
 		deco.setAttribute('aria-hidden', 'true');
 		deco.dataset.mood = 'happy';
 		deco.style.background = t.bg;
-		deco.style.boxShadow = `inset 0 0 0 1px rgba(255,255,255,0.08), 0 0 18px ${t.halo}`;
+		deco.style.boxShadow = t.shadow || `inset 0 0 0 1px rgba(255,255,255,0.08), 0 0 18px ${t.halo}`;
 		deco.style.setProperty('--cc-pct', '0%');
 
 		// Scene and particles are clipped to the rounded gap; the mascot and its
@@ -161,6 +210,7 @@
 			fill.appendChild(comet);
 			clip.querySelector('.cc-neon').appendChild(fill);
 		}
+		if (t.angel) clip.appendChild(angelRow(t.angel));
 		for (const p of t.parts()) {
 			const el = document.createElement('span');
 			el.className = `cc-p ${p.cls}`;

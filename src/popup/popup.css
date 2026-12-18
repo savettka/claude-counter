@@ -91,3 +91,7 @@ footer {
 	color: #a6a49c;
 	font-size: 11.5px;
 }
+
+/* Angel theme fonts for the popup (an extension page, so plain relative URLs). */
+@font-face { font-family: "CC Angel Italic"; font-style: italic; font-weight: 500; src: url("../fonts/playfair-display-italic-500-latin.woff2") format("woff2"); }
+@font-face { font-family: "CC Angel Serif"; font-style: normal; font-weight: 600; src: url("../fonts/cormorant-garamond-600-latin.woff2") format("woff2"); }

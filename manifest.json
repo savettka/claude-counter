@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Claude Counter",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "browser_specific_settings": {
     "gecko": {
       "id": "{236c6889-52b6-4454-bc4b-5a2ad18effa2}",
@@ -59,6 +59,14 @@
     {
       "resources": [
         "src/injected/bridge.js"
+      ],
+      "matches": [
+        "https://claude.ai/*"
+      ]
+    },
+    {
+      "resources": [
+        "src/fonts/*.woff2"
       ],
       "matches": [
         "https://claude.ai/*"
