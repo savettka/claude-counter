@@ -147,21 +147,26 @@
 		deco.style.boxShadow = `inset 0 0 0 1px rgba(255,255,255,0.08), 0 0 18px ${t.halo}`;
 		deco.style.setProperty('--cc-pct', '0%');
 
-		for (const s of t.scene) deco.appendChild(piece(s));
+		// Scene and particles are clipped to the rounded gap; the mascot and its
+		// speech bubble are not, so the bubble can pop up above the gap.
+		const clip = document.createElement('div');
+		clip.className = 'cc-deco__clip';
+		deco.appendChild(clip);
+		for (const s of t.scene) clip.appendChild(piece(s));
 		if (t.id === 'neon') {
 			const fill = document.createElement('div');
 			fill.className = 'cc-neon__fill';
 			const comet = document.createElement('span');
 			comet.className = 'cc-neon__comet';
 			fill.appendChild(comet);
-			deco.querySelector('.cc-neon').appendChild(fill);
+			clip.querySelector('.cc-neon').appendChild(fill);
 		}
 		for (const p of t.parts()) {
 			const el = document.createElement('span');
 			el.className = `cc-p ${p.cls}`;
 			el.setAttribute('style', p.style);
 			if (p.txt) el.textContent = p.txt;
-			deco.appendChild(el);
+			clip.appendChild(el);
 		}
 		if (t.body) {
 			const walk = document.createElement('div');
@@ -172,7 +177,28 @@
 			);
 			mascot.setAttribute('class', `cc-mover cc-move--${t.move}`);
 			mascot.style.filter = `drop-shadow(0 0 5px ${t.halo}) drop-shadow(0 2px 0 rgba(0,0,0,0.35))`;
-			walk.appendChild(mascot);
+			// Only the mascot turns round; the bubble must never read mirrored.
+			const flip = document.createElement('div');
+			flip.className = 'cc-flip';
+			flip.appendChild(mascot);
+			const bubble = document.createElement('div');
+			bubble.className = 'cc-bubble';
+			walk.append(flip, bubble);
+			// Hover pauses the walk and shows the bubble (CSS). Click: jump and
+			// show session + weekly for a few seconds. Never refreshes usage.
+			walk.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				clearTimeout(walk._ccPoke);
+				walk.classList.remove('cc-walk--poke');
+				void walk.offsetWidth;
+				walk.classList.add('cc-walk--poke');
+				bubble.textContent = deco._ccDetail || bubble.textContent;
+				walk._ccPoke = setTimeout(() => {
+					walk.classList.remove('cc-walk--poke');
+					bubble.textContent = deco._ccLine || '';
+				}, 3000);
+			});
 			deco.appendChild(walk);
 		}
 		return deco;
@@ -182,10 +208,26 @@
 		return pct >= 95 ? 'dizzy' : pct >= 80 ? 'sweat' : pct >= 50 ? 'focus' : 'happy';
 	}
 
-	function setUsage(deco, pct) {
+	const LINES = {
+		happy: 'all good',
+		focus: 'pace yourself',
+		sweat: 'getting close!',
+		dizzy: 'nearly out!'
+	};
+
+	function setUsage(deco, pct, weeklyPct) {
 		if (!deco) return;
 		const p = Math.max(0, Math.min(100, Number(pct) || 0));
-		deco.dataset.mood = moodFor(p);
+		const mood = moodFor(p);
+		deco.dataset.mood = mood;
+		const shown = Math.round(p);
+		deco._ccLine = `${shown}% · ${LINES[mood]}`;
+		deco._ccDetail = typeof weeklyPct === 'number'
+			? `Session ${shown}% · Weekly ${Math.round(weeklyPct)}%`
+			: `Session ${shown}%`;
+		const bubble = deco.querySelector('.cc-bubble');
+		const walk = deco.querySelector('.cc-walk');
+		if (bubble && !(walk && walk.classList.contains('cc-walk--poke'))) bubble.textContent = deco._ccLine;
 		deco.style.setProperty('--cc-pct', `${p}%`);
 		const label = deco.querySelector('.cc-neon__label');
 		if (label) label.textContent = `${Math.round(p)}%`;

@@ -47,12 +47,20 @@
 	right: 104px;
 	bottom: 2px;
 	height: 28px;
-	overflow: hidden;
 	border-radius: 14px;
 	pointer-events: none;
+	--cc-walk: 16s;
 }
 
-.cc-usageRow--clearToolbar > .cc-deco {
+/* Scene + particles clipped to the rounded gap; mascot and bubble are not. */
+.cc-deco__clip {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.cc-usageRow--deco > .cc-deco {
 	display: block;
 	pointer-events: none;
 }
@@ -67,7 +75,7 @@
 	width: 100%;
 }
 
-.cc-deco * { pointer-events: none; }
+.cc-deco__clip, .cc-deco__clip *, .cc-bubble { pointer-events: none; }
 .cc-ab, .cc-p { position: absolute; }
 
 .cc-deco .cc-face { display: none; }
@@ -76,10 +84,17 @@
 .cc-deco[data-mood="sweat"] .cc-face--sweat,
 .cc-deco[data-mood="dizzy"] .cc-face--dizzy { display: inline; }
 
-/* Mascot: walks end to end and turns; inner svg hops/flies/slides. */
-.cc-walk { position: absolute; bottom: 0; width: 28px; height: 28px; animation: cc-walk 16s linear infinite; }
-.cc-deco[data-mood="dizzy"] .cc-walk { animation-duration: 7s; }
+/* Mascot: walks to the far end, pauses with a speech bubble, turns, walks
+   back and pauses again. Only .cc-flip mirrors, so the bubble reads normally.
+   Hover pauses it and shows the bubble; click makes it jump (themes.js). */
+.cc-deco[data-mood="dizzy"] { --cc-walk: 7s; }
+.cc-walk { position: absolute; bottom: 0; left: 2px; z-index: 2; width: 28px; height: 28px; pointer-events: auto; cursor: pointer; animation: cc-walk var(--cc-walk) linear infinite; }
+.cc-flip { width: 28px; height: 28px; animation: cc-flip var(--cc-walk) linear infinite; }
 .cc-mover { display: block; overflow: visible; }
+.cc-bubble { position: absolute; bottom: calc(100% + 4px); left: 50%; z-index: 3; padding: 3px 8px; border-radius: 10px; background: #fffaf3; color: #2a2420; font: 600 11px/14px system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); opacity: 0; transform-origin: 50% 100%; transform: translateX(-50%) scale(0.6); animation: cc-peek var(--cc-walk) ease-out infinite; }
+.cc-walk:hover, .cc-walk:hover .cc-flip, .cc-walk:hover .cc-mover { animation-play-state: paused; }
+.cc-walk:hover .cc-bubble, .cc-walk--poke .cc-bubble { animation: none; opacity: 1; transform: translateX(-50%) scale(1); }
+.cc-walk--poke .cc-mover { animation: cc-poke 0.6s ease-out; }
 .cc-move--hop { animation: cc-hop 0.5s ease-in-out infinite; }
 .cc-move--fly { animation: cc-fly 1.3s ease-in-out infinite; }
 .cc-move--slide { animation: cc-slide 1.6s ease-in-out infinite; }
@@ -112,7 +127,16 @@
 .cc-neon__comet { position: absolute; right: -4px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px #00e0ff; animation: cc-pulse 1s ease-in-out infinite; }
 .cc-neon__label { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 8px #00e0ff; line-height: 16px; }
 
-@keyframes cc-walk { 0% { left: 1%; transform: scaleX(1); } 48% { left: calc(100% - 30px); transform: scaleX(1); } 50% { left: calc(100% - 30px); transform: scaleX(-1); } 98% { left: 1%; transform: scaleX(-1); } 100% { left: 1%; transform: scaleX(1); } }
+@keyframes cc-walk { 0% { left: 2px; } 40% { left: calc(100% - 30px); } 50% { left: calc(100% - 30px); } 90% { left: 2px; } 100% { left: 2px; } }
+@keyframes cc-flip { 0%, 44.9% { transform: scaleX(1); } 45%, 94.9% { transform: scaleX(-1); } 95%, 100% { transform: scaleX(1); } }
+@keyframes cc-peek {
+	0%, 39% { opacity: 0; transform: translateX(-80%) scale(0.6); }
+	42%, 48% { opacity: 1; transform: translateX(-80%) scale(1); }
+	50%, 89% { opacity: 0; transform: translateX(-20%) scale(0.6); }
+	92%, 98% { opacity: 1; transform: translateX(-20%) scale(1); }
+	100% { opacity: 0; transform: translateX(-20%) scale(0.6); }
+}
+@keyframes cc-poke { 30% { transform: translateY(-9px) rotate(-10deg); } 60% { transform: translateY(0) rotate(6deg); } 100% { transform: none; } }
 @keyframes cc-hop { 50% { transform: translateY(-4px); } }
 @keyframes cc-fly { 50% { transform: translateY(-5px) rotate(-6deg); } }
 @keyframes cc-slide { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-4deg) translateY(-1px); } }
@@ -137,6 +161,7 @@
 @media (prefers-reduced-motion: reduce) {
 	.cc-deco *, .cc-deco *::before, .cc-deco *::after { animation: none !important; transition: none !important; }
 	.cc-deco .cc-walk { left: 8px; }
+	.cc-deco .cc-walk:hover .cc-bubble { opacity: 1; transform: translateX(-20%) scale(1); }
 	.cc-deco .cc-p-petal, .cc-deco .cc-p-leaf, .cc-deco .cc-p-star, .cc-deco .cc-p-bub { display: none; }
 }
 

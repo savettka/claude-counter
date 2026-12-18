@@ -273,7 +273,11 @@
 
 		_updateDecoMood() {
 			if (!this.decoEl || !window.CCThemes) return;
-			window.CCThemes.setUsage(this.decoEl, typeof this.sessionPct === 'number' ? this.sessionPct : 0);
+			window.CCThemes.setUsage(
+				this.decoEl,
+				typeof this.sessionPct === 'number' ? this.sessionPct : 0,
+				typeof this.weeklyPct === 'number' ? this.weeklyPct : null
+			);
 		}
 
 		_initUsageLine() {
@@ -521,6 +525,12 @@
 				clearToolbar();
 				fitPad();
 			}
+
+			// The gap scene has its own class, changed only when the layout really
+			// changes. clearToolbar() drops and re-adds --clearToolbar every tick, and
+			// the forced layout in between hid the scene, restarting every animation
+			// each second (the mascot never got far). toggle() to the same state is a no-op.
+			line.classList.toggle('cc-usageRow--deco', toolbarPad > 0);
 		}
 
 		setPendingCache(pending) {
@@ -646,7 +656,6 @@
 				this.sessionResetMs = null;
 				this.sessionWindowStartMs = null;
 			}
-			this._updateDecoMood();
 
 			const hasWeekly = weekly && typeof weekly.utilization === 'number';
 			this.weeklyGroup?.classList.toggle('cc-hidden', !hasWeekly);
@@ -674,6 +683,7 @@
 				this.weeklyBarFill.classList.remove('cc-warn', 'cc-full');
 			}
 
+			this._updateDecoMood();
 			this._updateMarkers();
 			this._renderUsageTexts();
 		}
